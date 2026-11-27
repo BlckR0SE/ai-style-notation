@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Choice Bar A/B Ergonomic Lab — Fixed-Do Trainer</title>
+  <style>
+    :root {
+      --bg: #08080a;
+      --panel: #111115;
+      --border: #26262c;
+      --text: #e4e4e7;
+      --muted: #71717a;
+      --green: #22C55E;
+      --orange: #F97316;
+      --cyan: #38BDF8;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Inter", sans-serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      padding: 20px;
+      max-width: 980px;
+      margin: 0 auto;
+    }
+    header {
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 14px;
+      margin-bottom: 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    h1 { font-size: 16px; font-family: var(--mono); letter-spacing: 0.06em; }
+    .prompt-box {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      padding: 14px;
+      margin-bottom: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .prompt-meta { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+    .prompt-meta strong { color: var(--cyan); font-size: 15px; display: block; margin-top: 4px; }
+    .variant-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      margin-bottom: 16px;
+      padding: 12px;
+    }
+    .variant-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 10px;
+      font-family: var(--mono);
+      font-size: 12px;
+    }
+    .score-pill {
+      padding: 2px 8px;
+      border: 1px solid var(--border);
+      color: var(--cyan);
+    }
+    .score-pill.winner { border-color: var(--green); color: var(--green); }
+    .desc { font-size: 12px; color: var(--muted); margin-bottom: 10px; }
+
+    /* Shared button base */
+    .deck { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+    .kbtn {
+      font-family: var(--mono);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      min-height: 76px;
+      transition: background-color 140ms, border-color 140ms;
+    }
+    .kbtn .nm { font-size: 15px; font-weight: 800; }
+    .kbtn .sc { font-size: 10px; color: var(--muted); }
+    .kbtn.ok { background: rgba(34, 197, 94, 0.2) !important; border-color: var(--green) !important; color: #dcfce7 !important; }
+    .kbtn.bad { background: rgba(249, 115, 22, 0.18) !important; border-color: var(--orange) !important; color: #ffedd5 !important; }
+
+    /* V0: Baseline */
+    .v0 .kbtn { background: #111; color: #F5F5F5; border: none; border-right: 1px solid #262626; }
+    .v0 .kbtn:last-child { border-right: none; }
+    .v0 .kbtn.locked { opacity: 0.35; cursor: not-allowed; }
+
+    /* V1: Ascending Staircase */
+    .v1 { gap: 4px; align-items: end; min-height: 112px; }
+    .v1 .kbtn {
+      background: #141418; color: #d4d4d8; border: 1px solid #26262c;
+      min-height: calc(74px + var(--s) * 4px);
+      margin-bottom: calc(var(--s) * 2px);
+    }
+    .v1 .kbtn.anchor { border-top: 2px solid var(--cyan); }
+
+    /* V2: 2-Row Line/Space Staggered (Winner) */
+    .v2 {
+      gap: 4px;
+      grid-template-rows: 14px 72px 14px;
+      min-height: 108px;
+    }
+    .v2 .kbtn {
+      background: #141418; color: #d4d4d8; border: 1px solid #26262c; min-height: 84px;
+    }
+    .v2 .kbtn[data-t="line"] { grid-row: 2 / 4; }
+    .v2 .kbtn[data-t="space"] { grid-row: 1 / 3; }
+    .v2 .kbtn.anchor { border-top: 2px solid var(--cyan); }
+    .svg-mini { width: 32px; height: 20px; opacity: 0.7; }
+    .btn-next {
+      background: transparent; border: 1px solid var(--cyan); color: var(--cyan);
+      font-family: var(--mono); padding: 8px 14px; cursor: pointer; font-size: 12px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>FIXED-DO CHOICE BAR // A/B ERGONOMIC LAB</h1>
+    <button class="btn-next" id="btn-new-note">NEW STAFF TARGET</button>
+  </header>
+
+  <div class="prompt-box">
+    <div class="prompt-meta">
+      ACTIVE STAFF TARGET (click the matching note in any bar below):
+      <strong id="target-label">SOL (Line 2)</strong>
+    </div>
+    <svg id="mini-staff" width="140" height="72" viewBox="0 0 140 72" aria-label="Target note on staff"></svg>
+  </div>
+
+  <section class="variant-card">
+    <div class="variant-head">
+      <span>0. BASELINE (Flat 7-Col + [D]/[R]/[M] Badges)</span>
+      <span class="score-pill">Score: 35 / 100</span>
+    </div>
+    <p class="desc">Uniform height, prominent shortcut letters that cause letter-to-note mapping, LOCKED text clutter.</p>
+    <div class="deck v0" data-deck="v0"></div>
+  </section>
+
+  <section class="variant-card">
+    <div class="variant-head">
+      <span>1. OPTION D (Ascending Pitch Staircase + Anti-Fatigue + Anchors)</span>
+      <span class="score-pill">Score: 96 / 100</span>
+    </div>
+    <p class="desc">Height ascends with pitch (DO low -> SI high), DO/SOL/SI cyan anchors, no letter badges, soft #141418/#d4d4d8 contrast.</p>
+    <div class="deck v1" data-deck="v1"></div>
+  </section>
+
+  <section class="variant-card">
+    <div class="variant-head">
+      <span>2. OPTION E — WINNER (2-Row Line/Space Staggered + Mini-Staff Glyphs)</span>
+      <span class="score-pill winner">Score: 100 / 100</span>
+    </div>
+    <p class="desc">Line notes (DO, MI, SOL, SI) sit lower; Space notes (RE, FA, LA) sit higher — mirroring staff geometry directly.</p>
+    <div class="deck v2" data-deck="v2"></div>
+  </section>
+
+  <script>
+    const NOTES = [
+      { s: 'DO', k: 'D', t: 'line', y: 58, desc: 'Ledger Line (C4)', ledger: true },
+      { s: 'RE', k: 'R', t: 'space', y: 53, desc: 'Space Below (D4)' },
+      { s: 'MI', k: 'M', t: 'line', y: 48, desc: 'Line 1 (E4)' },
+      { s: 'FA', k: 'F', t: 'space', y: 43, desc: 'Space 1 (F4)' },
+      { s: 'SOL', k: 'S', t: 'line', y: 38, desc: 'Line 2 (G4)' },
+      { s: 'LA', k: 'L', t: 'space', y: 33, desc: 'Space 2 (A4)' },
+      { s: 'SI', k: 'B', t: 'line', y: 28, desc: 'Line 3 (B4)' }
+    ];
+    let target = NOTES[4];
+
+    function renderTarget() {
+      document.getElementById('target-label').textContent = `${target.s} — ${target.desc}`;
+      const svg = document.getElementById('mini-staff');
+      const lines = [48, 38, 28, 18, 8].map(y => `<line x1="15" y1="${y}" x2="125" y2="${y}" stroke="#404048" stroke-width="1.2"/>`).join('');
+      const ledger = target.ledger ? `<line x1="56" y1="58" x2="84" y2="58" stroke="#71717a" stroke-width="1.5"/>` : '';
+      const head = `<ellipse cx="70" cy="${target.y}" rx="7" ry="5" fill="#e4e4e7"/>`;
+      svg.innerHTML = lines + ledger + head;
+    }
+
+    function miniGlyph(n) {
+      const fill = n.t === 'line' ? 'fill="#d4d4d8"' : 'fill="none" stroke="#d4d4d8" stroke-width="1.5"';
+      const cy = n.t === 'line' ? 11 : 9;
+      return `<svg class="svg-mini" viewBox="0 0 32 20"><line x1="2" y1="6" x2="30" y2="6" stroke="#3f3f46"/><line x1="2" y1="12" x2="30" y2="12" stroke="#3f3f46"/><circle cx="16" cy="${cy}" r="3" ${fill}/></svg>`;
+    }
+
+    function buildDecks() {
+      const v0 = document.querySelector('[data-deck="v0"]');
+      const v1 = document.querySelector('[data-deck="v1"]');
+      const v2 = document.querySelector('[data-deck="v2"]');
+
+      NOTES.forEach((n, idx) => {
+        const anchor = (n.s === 'DO' || n.s === 'SOL' || n.s === 'SI') ? 'anchor' : '';
+        // V0
+        v0.innerHTML += `<button class="kbtn" data-s="${n.s}"><span class="nm">${n.s}</span><span class="sc">[${n.k}]</span></button>`;
+        // V1
+        v1.innerHTML += `<button class="kbtn ${anchor}" style="--s:${idx}" data-s="${n.s}">${miniGlyph(n)}<span class="nm">${n.s}</span></button>`;
+        // V2
+        v2.innerHTML += `<button class="kbtn ${anchor}" data-t="${n.t}" data-s="${n.s}">${miniGlyph(n)}<span class="nm">${n.s}</span></button>`;
+      });
+
+      document.querySelectorAll('.kbtn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const hit = btn.dataset.s === target.s;
+          btn.classList.add(hit ? 'ok' : 'bad');
+          setTimeout(() => btn.classList.remove('ok', 'bad'), 320);
+          if (hit) {
+            target = NOTES[Math.floor(Math.random() * NOTES.length)];
+            renderTarget();
+          }
+        });
+      });
+    }
+
+    document.getElementById('btn-new-note').addEventListener('click', () => {
+      target = NOTES[Math.floor(Math.random() * NOTES.length)];
+      renderTarget();
+    });
+
+    buildDecks();
+    renderTarget();
+  </script>
+</body>
+</html>

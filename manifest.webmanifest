@@ -1,0 +1,19 @@
+{
+  "name": "Fixed-Do AI Sight-Reading Trainer",
+  "short_name": "Fixed-Do",
+  "description": "High-contrast Fixed-Do sight-reading trainer with Web Audio and adaptive drill modes.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#050505",
+  "theme_color": "#050505",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

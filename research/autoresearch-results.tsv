@@ -1,0 +1,7 @@
+iteration	hypothesis	score	status	timestamp	notes
+0	Baseline flat 7-column bar with [D]/[R]/[M] badges and LOCKED text	35.00	baseline	2026-11-27 19:28	anti_eye_hunting=7, anti_wrong_mapping=0, anti_fatigue=7, ergonomics=21
+1	Option A: Hide [D]/[R]/[M] badges by default, opt-in KEYS toggle, remove LOCKED spam	60.00	kept	2026-11-27 19:29	anti_eye_hunting=11, anti_wrong_mapping=21, anti_fatigue=7, ergonomics=21
+2	Option B: Inline SVG mini-staff line/space glyphs on each key	73.00	kept	2026-11-27 19:29	anti_eye_hunting=20, anti_wrong_mapping=25, anti_fatigue=7, ergonomics=21
+3	Option C: Ascending --pitch-step staircase + DO/SOL/SI landmark anchors	78.00	kept	2026-11-27 19:30	anti_eye_hunting=25, anti_wrong_mapping=25, anti_fatigue=7, ergonomics=21
+4	Option D: Anti-fatigue #141418/#d4d4d8 palette, calm border/tint feedback, 84px+ staircase	96.00	kept	2026-11-27 19:30	anti_eye_hunting=25, anti_wrong_mapping=25, anti_fatigue=25, ergonomics=21
+5	Option E: 2-row Line/Space staggered deck + mini-staff glyphs + anti-fatigue palette + opt-in shortcuts	100.00	kept	2026-11-27 19:31	anti_eye_hunting=25, anti_wrong_mapping=25, anti_fatigue=25, ergonomics=25
